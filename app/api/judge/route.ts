@@ -17,8 +17,7 @@ export async function POST(request: NextRequest) {
     }
 
     const model = genAI.getGenerativeModel({ 
-      model: 'gemini-1.5-flash',
-      systemInstruction: SYSTEM_PROMPT
+      model: 'gemini-1.5-flash'
     });
 
     const parts: any[] = [];
@@ -45,7 +44,11 @@ export async function POST(request: NextRequest) {
     }
 
     const result = await model.generateContent({
-      contents: [{ role: 'user', parts }],
+      contents: [
+        { role: 'user', parts: [{ text: SYSTEM_PROMPT }] },
+        { role: 'model', parts: [{ text: 'I understand. I will respond with only "tea" or "botched".' }] },
+        { role: 'user', parts }
+      ],
       generationConfig: {
         temperature: 0.1,
         maxOutputTokens: 5
